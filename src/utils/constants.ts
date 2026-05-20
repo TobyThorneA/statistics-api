@@ -1,0 +1,1 @@
+export const TECHNICAL_PHONE_NUMBER = "+70009999999";

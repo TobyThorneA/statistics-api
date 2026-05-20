@@ -1,58 +1,35 @@
-import mongoose, { Schema, Document } from "mongoose";
+// src/models/AllData.ts
+import { Schema, model, InferSchemaType, Types } from "mongoose";
 
-export interface IAllData extends Document {
-  user: {
-    _id: mongoose.Types.ObjectId;
-    name: string;
-    phone: string;
-  };
-  lead: {
-    _id: mongoose.Types.ObjectId;
-    orderDate: string;
-    shippingDate?: string;
-    deliveryTime?: string;
-    source?: string;
-    customerName: string;
-    customerPhone: string;
-    recipientName?: string;
-    recipientPhone?: string;
-    deliveryAddress?: string;
-    event?: string;
-    orderStructure?: string;
-    orderNote?: string;
-    salePrice?: number;
-    deliveryCost?: number;
-    bouquetCost?: number;
-    purchasePrice?: number;
-    extraExpenses?: number;
-    paymentStatus?: string;
-    completionStatus?: string;
-  };
-  finance: {
-    _id: mongoose.Types.ObjectId;
-    salePrice?: number;
-    deliveryCost?: number;
-    bouquetCost?: number;
-    purchasePrice?: number;
-    extraExpenses?: number;
-    profit?: number;
-    date?: string;
-  };
-}
-
-const AllDataSchema: Schema = new Schema(
+const FinanceSchema = new Schema(
   {
-    user: {
-      _id: { type: Schema.Types.ObjectId, default: () => new mongoose.Types.ObjectId() },
-      name: { type: String, required: true },
-      phone: { type: String, required: true },
-    },
+    salePrice: { type: Number, default: 0 },         // Продажа (с клиента)
+    deliveryIncome: { type: Number, default: 0 },    // Доход с доставки
+    bouquetCost: { type: Number, default: 0 },       // Себестоимость букета
+    deliveryExpense: { type: Number, default: 0 },   // Расход на доставку
+    extraExpenses: { type: Number, default: 0 },     // Прочие расходы
+
+    profit: { type: Number, default: 0 },         // Прибыль без учёта рекламы
+    profitAfterAds: { type: Number, default: 0 }, // Прибыль с учётом рекламы
+
+    businessROI: { type: Number, default: 0 },       // ROI бизнесовый (прибыль ÷ себестоимость)
+    advertisingROI: { type: Number, default: 0 },    // ROI с учётом рекламы
+    ROMI: { type: Number, default: 0 },              // ROMI рекламный
+  },
+  { _id: false }
+);
+
+const AllDataSchema = new Schema(
+  {
+    user: { type: Schema.Types.ObjectId, ref: "User", required: true },
+
     lead: {
-      _id: { type: Schema.Types.ObjectId, default: () => new mongoose.Types.ObjectId() },
-      orderDate: { type: String, required: true },
-      shippingDate: { type: String },
+      _id: { type: Schema.Types.ObjectId, default: () => new Types.ObjectId() },
+      orderDate: { type: Date, required: true },
+      shippingDate: { type: Date },
       deliveryTime: { type: String },
       source: { type: String },
+      adSource: { type: String },
       customerName: { type: String, required: true },
       customerPhone: { type: String, required: true },
       recipientName: { type: String },
@@ -61,26 +38,15 @@ const AllDataSchema: Schema = new Schema(
       event: { type: String },
       orderStructure: { type: String },
       orderNote: { type: String },
-      salePrice: { type: Number, default: 0 },
-      deliveryCost: { type: Number, default: 0 },
-      bouquetCost: { type: Number, default: 0 },
-      purchasePrice: { type: Number, default: 0 },
-      extraExpenses: { type: Number, default: 0 },
       paymentStatus: { type: String, default: "не оплачен" },
       completionStatus: { type: String, default: "не начат" },
     },
-    finance: {
-      _id: { type: Schema.Types.ObjectId, default: () => new mongoose.Types.ObjectId() },
-      salePrice: { type: Number, default: 0 },
-      deliveryCost: { type: Number, default: 0 },
-      bouquetCost: { type: Number, default: 0 },
-      purchasePrice: { type: Number, default: 0 },
-      extraExpenses: { type: Number, default: 0 },
-      profit: { type: Number, default: 0 },
-      date: { type: String },
-    },
+
+    finance: FinanceSchema,
+    dailyMeta: { type: Schema.Types.ObjectId, ref: "DailyMeta" },
   },
   { timestamps: true }
 );
 
-export default mongoose.model<IAllData>("AllData", AllDataSchema);
+export type AllDataType = InferSchemaType<typeof AllDataSchema>;
+export const AllDataModel = model<AllDataType>("AllData", AllDataSchema);

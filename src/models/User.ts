@@ -1,22 +1,22 @@
-import mongoose, { Schema, Document } from "mongoose";
+import { InferSchemaType, model, Schema } from "mongoose";
+import { TECHNICAL_PHONE_NUMBER } from "../utils/constants";
 
-export interface IUser extends Document {
-  name: string;
-  phone: string;
-  // позже реализуем роли для пользователей.
-  // password?: string;
-  // rol?: "admin" | "manager" | "viewer";
-}
 
-const UserSchema: Schema = new Schema(
+
+const UserSchema = new Schema(
   {
     name: { type: String, required: true },
-    phone: { type: String, required: true, unique: true },
-    // позже реализуем роли для пользователей.
-    // password: { type: String, required: true },
-    // role: { type: String, enum: ["admin", "manager", "viewer"], default: "viewer" },
+    phone: { type: String, required: true },
+    orderCount: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
 
-export default mongoose.model<IUser>("User", UserSchema);
+// 🔹 Уникальный индекс для всех номеров, кроме технического
+UserSchema.index(
+  { phone: 1 },
+  { unique: true, partialFilterExpression: { phone: { $ne: TECHNICAL_PHONE_NUMBER } } }
+);
+
+export type UserType = InferSchemaType<typeof UserSchema>;
+export const UserModel = model<UserType>("User", UserSchema);
